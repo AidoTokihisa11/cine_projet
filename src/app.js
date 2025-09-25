@@ -13,6 +13,9 @@ app.use(cors());
 app.use(express.json());
 app.use(morgan("dev"));
 
+// Servir les fichiers statiques pour l'interface
+app.use(express.static("public"));
+
 // Healthcheck
 app.get("/health", (_req, res) => {
   res.json({ status: "ok" });
@@ -22,8 +25,8 @@ app.get("/health", (_req, res) => {
 app.use("/api-docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
 // Routes REST
-app.use("/films", filmsRouter);
-app.use("/reviews", reviewsRouter);
+app.use("/api/films", filmsRouter);
+app.use("/api/reviews", reviewsRouter);
 
 // 404 pour routes inconnues
 app.use((_req, res) => {

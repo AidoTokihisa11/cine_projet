@@ -1,10 +1,13 @@
 import { Router } from "express";
-import { listReviews, createReview, deleteReview } from "../controllers/reviewsController.js";
+import { listAllReviews, getReview, deleteReview, listReviews, createReviewDirect } from "../controllers/reviewsController.js";
 
 const router = Router();
 
-router.get("/films/:id/reviews", listReviews);
-router.post("/films/:id/reviews", createReview);
-router.delete("/:id", deleteReview);
+// Routes critiques simples
+router.get("/", listAllReviews);               // Récupérer toutes les critiques
+router.get("/film/:id", listReviews);          // Récupérer les critiques d'un film
+router.get("/:id", getReview);                 // Récupérer une critique par ID
+router.post("/", createReviewDirect);          // Créer une nouvelle critique
+router.delete("/:id", deleteReview);           // Supprimer une critique
 
 export default router;

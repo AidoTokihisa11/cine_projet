@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎬 CinéApp</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            900: '#1e3a8a'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.5s ease-in-out',
+                        'slide-up': 'slideUp 0.3s ease-out',
+                        'bounce-soft': 'bounceSoft 0.6s ease-in-out',
+                        'gradient': 'gradient 15s ease infinite',
+                        'float': 'float 6s ease-in-out infinite',
+                        'glow': 'glow 2s ease-in-out infinite alternate',
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes slideUp {
+            from { transform: translateY(100px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        @keyframes bounceSoft {
+            0%, 20%, 53%, 80%, 100% { transform: translateY(0); }
+            40%, 43% { transform: translateY(-30px); }
+            70% { transform: translateY(-15px); }
+        }
+        @keyframes gradient {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        @keyframes glow {
+            from { box-shadow: 0 0 5px #3b82f6, 0 0 10px #3b82f6, 0 0 15px #3b82f6; }
+            to { box-shadow: 0 0 10px #3b82f6, 0 0 20px #3b82f6, 0 0 30px #3b82f6; }
+        }
+        
+        /* Classes personnalisées */
+        .glass {
+            backdrop-filter: blur(16px) saturate(180%);
+            background-color: rgba(255, 255, 255, 0.8);
+            border: 1px solid rgba(209, 213, 219, 0.3);
+        }
+        
+        .animated-gradient {
+            background: linear-gradient(-45deg, #667eea, #764ba2, #f093fb, #f5576c);
+            background-size: 400% 400%;
+            animation: gradient 15s ease infinite;
+        }
+        
+        .card-hover {
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-8px) scale(1.02);
+        }
+        
+        .text-shadow {
+            text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-slate-50 via-blue-50 to-indigo-100">
+    <!-- Header avec glassmorphism -->
+    <header class="glass sticky top-0 z-50 border-b border-blue-200/50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20">
+                <div class="flex items-center space-x-4 animate-fade-in">
+                    <div class="w-12 h-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-xl flex items-center justify-center animate-float">
+                        <i class="fas fa-film text-white text-xl"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-black text-primary-900 text-shadow">CinéApp</h1>
+                        <p class="text-sm text-slate-600 font-medium">✨ Votre collection de films personnelle 
+                            <span id="syncStatus" class="text-green-500 animate-pulse">● Auto-sync</span>
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button id="addBtn" class="bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-bold py-3 px-6 rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300 animate-glow">
+                        <i class="fas fa-plus mr-2"></i>Ajouter un film
+                    </button>
+                    <button onclick="syncComplete()" class="glass rounded-xl p-3 hover:bg-blue-50 transition-all duration-200 transform hover:scale-110" title="Synchroniser">
+                        <i class="fas fa-sync-alt text-blue-500 text-xl"></i>
+                    </button>
+                    <div class="glass rounded-xl p-3">
+                        <i class="fas fa-chart-bar text-blue-500 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Conteneur principal -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- Stats Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8 animate-slide-up">
+            <div class="glass rounded-2xl p-6 border-l-4 border-blue-500 card-hover">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-600 uppercase tracking-wider">Total Films</p>
+                        <p id="totalFilms" class="text-3xl font-black text-primary-900">0</p>
+                    </div>
+                    <div class="w-12 h-12 bg-gradient-to-r from-blue-400 to-blue-500 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-video text-white"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass rounded-2xl p-6 border-l-4 border-purple-500 card-hover">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-600 uppercase tracking-wider">Total Avis</p>
+                        <p id="totalReviews" class="text-3xl font-black text-primary-900">0</p>
+                    </div>
+                    <div class="w-12 h-12 bg-gradient-to-r from-purple-400 to-purple-500 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-star text-white"></i>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass rounded-2xl p-6 border-l-4 border-emerald-500 card-hover">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-slate-600 uppercase tracking-wider">Note Moyenne</p>
+                        <p id="averageRating" class="text-3xl font-black text-primary-900">0.0</p>
+                    </div>
+                    <div class="w-12 h-12 bg-gradient-to-r from-emerald-400 to-emerald-500 rounded-xl flex items-center justify-center">
+                        <i class="fas fa-chart-line text-white"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Zone de messages -->
+        <div id="messageZone" class="mb-6"></div>
+
+        <!-- Formulaire d'ajout -->
+        <div id="addForm" class="glass rounded-2xl p-8 mb-8 border-t-4 border-blue-500 hidden animate-slide-up">
+            <h3 class="text-2xl font-bold text-primary-900 mb-6 flex items-center">
+                <i class="fas fa-plus-circle mr-3 text-blue-500"></i>
+                Ajouter un nouveau film
+            </h3>
+            <form id="filmForm" class="space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-bold text-primary-900 mb-3 uppercase tracking-wider">Titre du film</label>
+                        <input type="text" id="titre" required 
+                               class="w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all duration-300 bg-white/80 text-primary-900 font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-primary-900 mb-3 uppercase tracking-wider">Réalisateur</label>
+                        <input type="text" id="realisateur" required 
+                               class="w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all duration-300 bg-white/80 text-primary-900 font-medium">
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label class="block text-sm font-bold text-primary-900 mb-3 uppercase tracking-wider">Année</label>
+                        <input type="number" id="annee" required min="1900" max="2025"
+                               class="w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all duration-300 bg-white/80 text-primary-900 font-medium">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-primary-900 mb-3 uppercase tracking-wider">Genre</label>
+                        <input type="text" id="genre" required 
+                               class="w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all duration-300 bg-white/80 text-primary-900 font-medium">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-primary-900 mb-3 uppercase tracking-wider">Synopsis</label>
+                    <textarea id="synopsis" rows="4" required 
+                              class="w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all duration-300 bg-white/80 text-primary-900 font-medium resize-none"></textarea>
+                </div>
+                <div class="flex justify-end space-x-4">
+                    <button type="button" id="cancelBtn" 
+                            class="px-6 py-3 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-xl transition-all duration-300 transform hover:-translate-y-1">
+                        Annuler
+                    </button>
+                    <button type="submit" 
+                            class="px-8 py-3 bg-gradient-to-r from-blue-500 to-blue-600 hover:from-blue-600 hover:to-blue-700 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300">
+                        <i class="fas fa-save mr-2"></i>Enregistrer
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Liste des films -->
+        <div class="glass rounded-2xl p-8 border-t-4 border-purple-500">
+            <h2 class="text-2xl font-bold text-primary-900 mb-6 flex items-center">
+                <i class="fas fa-list mr-3 text-purple-500"></i>
+                Ma Collection
+            </h2>
+            <div id="filmsList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <!-- Les films seront ajoutés ici -->
+            </div>
+        </div>
+    </main>
+
+    <!-- Modal pour les avis -->
+    <div id="reviewModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden items-center justify-center z-50 p-4">
+        <div class="glass rounded-2xl p-8 max-w-2xl w-full max-h-[90vh] overflow-y-auto border-4 border-blue-500 animate-bounce-soft">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-2xl font-bold text-primary-900 flex items-center">
+                    <i class="fas fa-star mr-3 text-yellow-500"></i>
+                    Avis pour : <span id="reviewFilmTitle" class="text-blue-600 ml-2"></span>
+                </h3>
+                <button id="closeModal" class="w-10 h-10 bg-red-100 hover:bg-red-200 rounded-full flex items-center justify-center transition-colors duration-200">
+                    <i class="fas fa-times text-red-600"></i>
+                </button>
+            </div>
+            
+            <!-- Formulaire d'ajout d'avis -->
+            <form id="reviewForm" class="mb-8 space-y-4">
+                <div>
+                    <label class="block text-sm font-bold text-primary-900 mb-2 uppercase tracking-wider">Votre note (1-5)</label>
+                    <select id="rating" required class="w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all duration-300 bg-white/80 text-primary-900 font-medium">
+                        <option value="">Choisir une note</option>
+                        <option value="1">⭐ 1 - Très mauvais</option>
+                        <option value="2">⭐⭐ 2 - Mauvais</option>
+                        <option value="3">⭐⭐⭐ 3 - Moyen</option>
+                        <option value="4">⭐⭐⭐⭐ 4 - Bon</option>
+                        <option value="5">⭐⭐⭐⭐⭐ 5 - Excellent</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-primary-900 mb-2 uppercase tracking-wider">Votre commentaire</label>
+                    <textarea id="comment" rows="4" required placeholder="Partagez votre avis sur ce film..."
+                              class="w-full px-4 py-3 border-2 border-blue-200 rounded-xl focus:border-blue-500 focus:ring-4 focus:ring-blue-100 transition-all duration-300 bg-white/80 text-primary-900 font-medium resize-none"></textarea>
+                </div>
+                <button type="submit" class="w-full py-3 bg-gradient-to-r from-yellow-400 to-yellow-500 hover:from-yellow-500 hover:to-yellow-600 text-white font-bold rounded-xl shadow-lg hover:shadow-xl transform hover:-translate-y-1 transition-all duration-300">
+                    <i class="fas fa-paper-plane mr-2"></i>Publier l'avis
+                </button>
+            </form>
+            
+            <!-- Liste des avis -->
+            <div>
+                <h4 class="text-lg font-bold text-primary-900 mb-4 flex items-center">
+                    <i class="fas fa-comments mr-2 text-blue-500"></i>
+                    Tous les avis
+                </h4>
+                <div id="reviewsList" class="space-y-4">
+                    <!-- Les avis seront ajoutés ici -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
